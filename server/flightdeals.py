@@ -124,10 +124,23 @@ def add_obs(scope, route, route_name, kind, out_date, ret_date, price, meta=None
                (RUN, scope, route, route_name, kind, out_date, ret_date, price, json.dumps(meta or {})))
 
 
+def month_sql(route):
+    """SQL filter for focus destinations limited to certain travel months (focus_plan months / whole_trip)."""
+    name = next((k for k, v in CFG["focus"].items() if v == route), None)
+    months = plan(name).get("months") if name else None
+    if not months:
+        return ""
+    ms = ",".join(str(int(m)) for m in months)
+    sql = f" AND CAST(substr(out_date,6,2) AS INTEGER) IN ({ms})"
+    if plan(name).get("whole_trip", True):
+        sql += f" AND (ret_date IS NULL OR CAST(substr(ret_date,6,2) AS INTEGER) IN ({ms}))"
+    return sql
+
+
 def baseline(route, kind, exclude_run=False):
     """Mean price for this route+kind over the last baseline_days; also the number of points and distinct runs."""
     since = (NOW - dt.timedelta(days=CFG["baseline_days"])).strftime("%Y-%m-%dT%H:%M")
-    rows = db.execute("SELECT price, run FROM obs WHERE route=? AND kind=? AND run>=?" + (" AND run<>?" if exclude_run else ""),
+    rows = db.execute("SELECT price, run FROM obs WHERE route=? AND kind=? AND run>=?" + (" AND run<>?" if exclude_run else "") + month_sql(route),
                       (route, kind, since) + ((RUN,) if exclude_run else ())).fetchall()
     prices = [r[0] for r in rows]
     return (statistics.fmean(prices) if prices else None), len(prices), len({r[1] for r in rows})
@@ -183,9 +196,27 @@ def chunks():
 NCHUNKS = len(list(chunks()))
 
 
-def calendar(scope, route, name, kind, **p):
+def plan_ranges(name, trip_days):
+    """Departure-date ranges inside the horizon for a destination limited to certain months (None = no limit)."""
+    months = plan(name).get("months")
+    if not months:
+        return None
+    whole = plan(name).get("whole_trip", True)
+    out, d, end = [], TODAY + dt.timedelta(days=1), TODAY + dt.timedelta(days=CFG["horizon_days"])
+    while d <= end:
+        ok = all((d + dt.timedelta(days=i)).month in months for i in range(trip_days + 1)) if whole else d.month in months
+        if ok:
+            if out and (d - D(out[-1][1])).days == 1 and (d - D(out[-1][0])).days < CFG["chunk_days"]:
+                out[-1][1] = d.isoformat()
+            else:
+                out.append([d.isoformat(), d.isoformat()])
+        d += dt.timedelta(days=1)
+    return [tuple(r) for r in out]
+
+
+def calendar(scope, route, name, kind, ranges=None, **p):
     n = 0
-    for a, b in chunks():
+    for a, b in (chunks() if ranges is None else ranges):
         data = serp("google_flights_calendar", date_range_start=a, date_range_end=b, adults=CFG["adults"], **p)
         for row in data.get("prices") or []:
             if row.get("price"):
@@ -204,16 +235,18 @@ def focus_jobs():
     """Calendar searches per focus destination (config focus_plan: rt_days, one_way)."""
     jobs = []
     for name, dest in CFG["focus"].items():
-        jobs += [(name, dest, f"rt{d}", dict(departure_id=HOME, arrival_id=dest, type=1, round_trip_days=d)) for d in plan(name).get("rt_days", CFG["rt_days"])]
+        jobs += [(name, dest, f"rt{d}", dict(departure_id=HOME, arrival_id=dest, type=1, round_trip_days=d, _ranges=plan_ranges(name, d)))
+                 for d in plan(name).get("rt_days", CFG["rt_days"])]
         if plan(name).get("one_way", True):
-            jobs += [(name, dest, "ow_out", dict(departure_id=HOME, arrival_id=dest, type=2)),
-                     (name, dest, "ow_back", dict(departure_id=dest, arrival_id=HOME, type=2))]
-    return jobs
+            jobs += [(name, dest, "ow_out", dict(departure_id=HOME, arrival_id=dest, type=2, _ranges=plan_ranges(name, 0))),
+                     (name, dest, "ow_back", dict(departure_id=dest, arrival_id=HOME, type=2, _ranges=plan_ranges(name, 0)))]
+    return [j for j in jobs if j[3]["_ranges"] != []]  # [] = none of the allowed months within the horizon yet
 
 
 def scan_focus(jobs=None):
     for name, dest, kind, p in (focus_jobs() if jobs is None else jobs):
-        calendar("focus", dest, name, kind, **p)
+        p = dict(p)
+        calendar("focus", dest, name, kind, ranges=p.pop("_ranges"), **p)
 
 
 def cal_at(route, kind, run):
@@ -719,7 +752,9 @@ def focus_rows():
         run = db.execute("SELECT MAX(run) FROM obs WHERE scope='focus' AND route=? AND kind=?", (route, kind)).fetchone()[0]
         if not run:
             continue
-        best = db.execute("SELECT out_date, ret_date, price FROM obs WHERE run=? AND route=? AND kind=? ORDER BY price LIMIT 1", (run, route, kind)).fetchone()
+        best = db.execute("SELECT out_date, ret_date, price FROM obs WHERE run=? AND route=? AND kind=?" + month_sql(route) + " ORDER BY price LIMIT 1", (run, route, kind)).fetchone()
+        if not best:
+            continue
         avg, n, _ = baseline(route, kind)
         rows.append(dict(name=name, kind=kind, out=best[0], ret=best[1], price=best[2], avg=avg, n=n, run=run,
                          drop=(1 - best[2] / avg) if avg else None))

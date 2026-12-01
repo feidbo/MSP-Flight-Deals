@@ -124,7 +124,12 @@
       "rt_days": [
         9
       ],
-      "one_way": false
+      "one_way": false,
+      "months": [
+        1,
+        2
+      ],
+      "whole_trip": true
     },
     "New York (JFK/LGA/EWR)": {
       "rt_days": [],
