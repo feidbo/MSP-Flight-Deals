@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MSP Flight Deals</string>
+    <string name="widget_name">Flight deals</string>
+    <string name="widget_desc">Best Paris, New York and anywhere deals from MSP</string>
+    <string name="channel_name">Deal alerts</string>
+    <string name="channel_desc">A fare 33% or more below its usual price</string>
+</resources>

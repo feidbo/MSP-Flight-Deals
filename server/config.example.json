@@ -1,0 +1,138 @@
+{
+  "home": "MSP",
+  "home_name": "Minneapolis-St. Paul",
+  "focus": {
+    "Paris (CDG/ORY)": "/m/05qtj",
+    "New York (JFK/LGA/EWR)": "/m/02_286"
+  },
+  "rt_days": [
+    7,
+    9,
+    12
+  ],
+  "horizon_days": 180,
+  "chunk_days": 180,
+  "deal_threshold": 0.33,
+  "baseline_days": 30,
+  "min_baseline_points": 20,
+  "explore": {
+    "round_trip": true,
+    "one_way": true,
+    "travel_duration": 2
+  },
+  "anywhere_alerts": true,
+  "anywhere_min_history": 3,
+  "top_n": 20,
+  "max_verifications_per_run": 4,
+  "currency": "USD",
+  "adults": 1,
+  "monthly_search_budget": 250,
+  "ntfy_url": "http://127.0.0.1:2586",
+  "page_url": "https://your-server.example/",
+  "smart_every_hours": 24,
+  "international": {
+    "regions": {
+      "Europe": "/m/02j9z",
+      "Asia": "/m/0j0k",
+      "South America": "/m/06n3y",
+      "Caribbean": "/m/0261m",
+      "Central America": "/m/01tzh"
+    },
+    "one_way_regions": [
+      "Europe"
+    ]
+  },
+  "open_jaw": {
+    "into": [
+      "Paris (CDG/ORY)"
+    ],
+    "return_from": {
+      "London (LHR/LGW)": "/m/04jpl",
+      "Madrid (MAD)": "MAD",
+      "Barcelona (BCN)": "BCN",
+      "Lisbon (LIS)": "LIS",
+      "Rome (FCO)": "FCO",
+      "Copenhagen (CPH)": "CPH",
+      "Stockholm (ARN)": "ARN",
+      "Dublin (DUB)": "DUB"
+    },
+    "checks_per_run": 3
+  },
+  "positioning": {
+    "enabled": false,
+    "gateway_pool": [
+      "DEN",
+      "ORD",
+      "JFK",
+      "EWR",
+      "LGA",
+      "BOS",
+      "IAD",
+      "ATL",
+      "LAX",
+      "SFO",
+      "SEA",
+      "MIA",
+      "FLL",
+      "DFW",
+      "IAH",
+      "LAS",
+      "PHL",
+      "CLT",
+      "MCO",
+      "YYZ"
+    ],
+    "gateways_per_run": 3,
+    "regions": {
+      "Europe": "/m/02j9z"
+    },
+    "connect_hours": [
+      2.5,
+      6
+    ],
+    "min_saving": 100,
+    "checks_per_run": 2
+  },
+  "aliases": {
+    "/m/05qtj": [
+      "CDG",
+      "ORY",
+      "BVA"
+    ],
+    "/m/04jpl": [
+      "LHR",
+      "LGW",
+      "STN",
+      "LTN",
+      "LCY",
+      "SEN"
+    ],
+    "/m/02_286": [
+      "JFK",
+      "LGA",
+      "EWR"
+    ]
+  },
+  "smart_enabled": false,
+  "pacing": {
+    "enabled": true,
+    "runs_per_day": 1,
+    "reserve_checks": 1
+  },
+  "focus_plan": {
+    "Paris (CDG/ORY)": {
+      "rt_days": [
+        9
+      ],
+      "one_way": false
+    },
+    "New York (JFK/LGA/EWR)": {
+      "rt_days": [],
+      "one_way": true,
+      "combine_one_ways": [
+        7,
+        12
+      ]
+    }
+  }
+}

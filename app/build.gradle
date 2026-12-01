@@ -1,0 +1,47 @@
+plugins {
+    id "com.android.application"
+}
+
+// Release signing is optional: point -PkeystoreProps=/path/keystore.properties (storeFile, storePassword, keyAlias, keyPassword)
+def ksFile = project.findProperty("keystoreProps")
+def ks = new Properties()
+if (ksFile && file(ksFile).exists()) { file(ksFile).withInputStream { ks.load(it) } }
+
+android {
+    namespace "io.github.feidbo.mspflightdeals"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.feidbo.mspflightdeals"
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        if (ks.getProperty("storeFile")) {
+            release {
+                storeFile file(ks.getProperty("storeFile"))
+                storePassword ks.getProperty("storePassword")
+                keyAlias ks.getProperty("keyAlias")
+                keyPassword ks.getProperty("keyPassword")
+                storeType "pkcs12"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks.getProperty("storeFile")) { signingConfig signingConfigs.release }
+        }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
