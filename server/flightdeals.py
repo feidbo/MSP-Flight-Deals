@@ -324,11 +324,15 @@ def legs_txt(f):
     return f"{route}, departs {legs[0]['departure_airport']['time'][-5:]}, lands {legs[-1]['arrival_airport']['time'][-5:]} ({air})"
 
 
-def verify(dep, arr, out_date, ret_date):
-    """Live Google Flights search for the exact trip -> (cheapest dict, price_insights, google_flights_url) or None."""
+def verify(dep, arr, out_date, ret_date, max_layover=None):
+    """Live Google Flights search for the exact trip -> (cheapest dict, price_insights, google_flights_url) or None.
+    max_layover (minutes): Google's layover filter for the whole search, and every returned layover is checked again."""
     data = serp("google_flights", departure_id=dep, arrival_id=arr, outbound_date=out_date,
-                return_date=ret_date, type=1 if ret_date else 2, adults=CFG["adults"])
+                return_date=ret_date, type=1 if ret_date else 2, adults=CFG["adults"],
+                layover_duration=f"0,{max_layover}" if max_layover else None)
     fl = flights(data)
+    if max_layover:
+        fl = [f for f in fl if all((l.get("duration") or 0) <= max_layover for l in f.get("layovers") or [])]
     if not fl:
         return None
     best = fl[0]
@@ -628,6 +632,14 @@ def send_alert(key, price, title, lines, url):
     log(f"  ALERT {'(suppressed) ' if '--no-alerts' in ARGS else ''}{title}")
 
 
+def is_domestic(d):
+    """US-only trip: focus routes marked domestic in focus_plan, or Explore destinations in the United States."""
+    if d["scope"] == "focus":
+        name = next((k for k, v in CFG["focus"].items() if v == d["route"]), "")
+        return bool(plan(name).get("domestic"))
+    return d["name"].endswith(", United States")
+
+
 def alert(deals, max_checks=None):
     sent = 0
     max_checks = CFG["max_verifications_per_run"] if max_checks is None else max_checks
@@ -640,7 +652,8 @@ def alert(deals, max_checks=None):
             continue  # already alerted at this price
         dep, arr = endpoints(d["scope"], d["route"], d["kind"])
         ret = d["ret"] if is_rt(d["kind"]) else None
-        v = verify(dep, arr, d["out"], ret)
+        dom = is_domestic(d)
+        v = verify(dep, arr, d["out"], ret, CFG.get("domestic_max_layover_min") if dom else None)
         sent += 1
         if not v:
             log(f"  deal not confirmed (no live flights): {d['name']} {d['kind']} {d['out']} ${d['price']:.0f}")
@@ -663,7 +676,8 @@ def alert(deals, max_checks=None):
         title = f"✈ {d['name']}: ${price} — {drop:.0%} below average"
         lines = [f"{'MSP → ' if dep == HOME else ''}{d['name']}{' → MSP' if arr == HOME else ''}, {describe_trip(d['kind'], d['out'], ret)}",
                  f"${price} vs average ${d['avg']:.0f}{lvl}",
-                 ", ".join(live["airlines"]) + (", nonstop" if live["stops"] == 0 else f", {live['stops']} stop(s)"),
+                 ", ".join(live["airlines"]) + (", nonstop" if live["stops"] == 0 else f", {live['stops']} stop(s)")
+                 + (f", layovers ≤ {CFG['domestic_max_layover_min'] / 60:g} h" if dom and CFG.get("domestic_max_layover_min") else ""),
                  typ_txt, "Tap to open in Google Flights."]
         send_alert(key, price, title, lines, url)
 
@@ -691,10 +705,10 @@ def explore_rows(scope, keep=lambda name: True):
     return out, run
 
 
-def top_n(rows):
+def top_n(rows, n=None):
     ranked = sorted([o for o in rows if o["drop"] is not None], key=lambda o: -o["drop"])
     unranked = sorted([o for o in rows if o["drop"] is None], key=lambda o: o["price"])
-    n = CFG["top_n"]
+    n = n or CFG["top_n"]
     return ranked[:n] + ([] if len(ranked) >= n else unranked[:n - len(ranked)])
 
 
@@ -748,9 +762,9 @@ def write_page():
     def trip(o):
         return f"{e(o['out'] or '')}{' → ' + e(o['ret']) if o.get('ret') else ''}"
 
-    def explore_table(rows):
+    def explore_table(rows, n=None):
         t = ["<table><tr><th>#</th><th>Destination</th><th>Trip</th><th>Dates</th><th>Price</th><th>Average</th><th>Below avg</th><th>Airline / stops</th></tr>"]
-        for i, o in enumerate(top_n(rows), 1):
+        for i, o in enumerate(top_n(rows, n), 1):
             m = o["meta"]
             cls = ' class="deal"' if o["drop"] and o["drop"] >= THR else ""
             link = f'<a href="{e(m["link"])}">{e(o["name"])}</a>' if m.get("link") else e(o["name"])
@@ -778,7 +792,9 @@ plus Canada/Mexico/Caribbean from the scan above. Same ranking.</p>""", explore_
     if not (ex.get("round_trip") or ex.get("one_way")):
         h = [h[0].split("<!--any-->")[0]]  # anywhere + international lists are off
     elif not CFG.get("smart_enabled", True):
-        h = h[:2]
+        intl_any = [r for r in any_rows if not r["name"].endswith("United States")]
+        h = h[:2] + [f"""<h2>Top {CFG['top_n_international']} international deals from {e(HOME)}</h2><p class="muted">Destinations outside the US from the same Explore scan. Same ranking.</p>""",
+                     explore_table(intl_any, CFG["top_n_international"])]
     # open jaw
     oj = recent("openjaw", ["oj1", "oj2"]) if CFG.get("smart_enabled", True) else []
     for o in oj:
@@ -837,17 +853,18 @@ Separate tickets: a late first flight is your risk.</p>
     tmp = WWW.with_suffix(".tmp")
     tmp.write_text("\n".join(h))
     tmp.replace(WWW)
-    write_feed(focus, top_n(any_rows), alerts)
+    write_feed(focus, top_n(any_rows), alerts, top_n([r for r in any_rows if not r["name"].endswith("United States")], CFG.get("top_n_international", 10)))
 
 
-def write_feed(focus, top, alerts):
+def write_feed(focus, top, alerts, intl=()):
     """deals.json for the phone app / widget (same data as the page)."""
     import hashlib
     city = {v: k for k, v in CFG["focus"].items()}
     def r2(x):
         return round(x, 3) if x is not None else None
     feed = {"version": 1, "updated": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "home": HOME,
-            "home_name": CFG["home_name"], "threshold": THR, "focus": [], "anywhere": [], "alerts": []}
+            "home_name": CFG["home_name"], "threshold": THR, "focus": [], "anywhere": [], "international": [], "alerts": [],
+            "domestic_max_layover_min": CFG.get("domestic_max_layover_min")}
     for r in focus:
         dest = next((v for k, v in CFG["focus"].items() if k == r["name"]), None)
         q_dest = {"/m/05qtj": "Paris", "/m/02_286": "New York"}.get(dest, r["name"].split(" (")[0])
@@ -857,10 +874,11 @@ def write_feed(focus, top, alerts):
         feed["focus"].append({"city": r["name"].split(" (")[0], "name": r["name"], "kind": r["kind"], "trip": kind_txt(r["kind"]),
                               "direction": "to_home" if r["kind"] == "ow_back" else "from_home", "out": r["out"], "ret": r.get("ret"),
                               "price": r["price"], "avg": r2(r["avg"]), "drop": r2(r["drop"]), "checked": r["run"], "link": link})
-    for o in top:
+    for key, rows in (("anywhere", top), ("international", intl)):
+      for o in rows:
         m = o["meta"]
         city_name, _, country = o["name"].partition(", ")
-        feed["anywhere"].append({"city": city_name, "country": country, "code": o["route"], "trip": kind_txt(o["kind"]), "kind": o["kind"],
+        feed[key].append({"city": city_name, "country": country, "code": o["route"], "trip": kind_txt(o["kind"]), "kind": o["kind"],
                                  "out": o["out"], "ret": o.get("ret"), "price": o["price"], "avg": r2(o["avg"]), "drop": r2(o["drop"]),
                                  "airline": m.get("airline"), "stops": m.get("number_of_stops"), "link": m.get("link")})
     for ts, text in alerts:

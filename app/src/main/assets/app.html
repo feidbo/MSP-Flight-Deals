@@ -75,6 +75,7 @@ a{color:var(--accent)}
     <div class="filters"><button data-f="all" class="on">All</button><button data-f="rt">Round trip</button><button data-f="ow">One way</button></div>
     <div id="anylist"></div>
   </section>
+  <section class="tab" id="t-intl"></section>
   <section class="tab" id="t-alerts"></section>
   <section class="tab" id="t-set">
     <h2>Deals feed</h2>
@@ -88,12 +89,13 @@ a{color:var(--accent)}
     <p style="margin-top:18px"><button class="btn primary" id="s-save" style="width:100%">Save &amp; refresh</button></p>
     <p class="small" id="s-info"></p>
     <h2>How deals work</h2>
-    <p class="small">Prices come from Google Flights. 🔥 means a fare is at least 33% below the average price seen for the same trip over the last 30 days; 👍 means 15% or more below. You get an <b>alert</b> only when a 🔥 fare is also rated "low" by Google and passes a live price check. Tap any deal to open it in Google Flights, where you book. The widget and alerts refresh about every hour; prices change fast, so always check before booking.</p>
+    <p class="small">Prices come from Google Flights. 🔥 means a fare is at least 33% below the average price seen for the same trip over the last 30 days; 👍 means 15% or more below. You get an <b>alert</b> only when a 🔥 fare is also rated "low" by Google and passes a live price check. For flights within the US, that live check only accepts itineraries with every layover 2.5 hours or less; prices in the lists are the cheapest Google found and may include longer layovers until checked. Tap any deal to open it in Google Flights, where you book. The widget and alerts refresh about every hour; prices change fast, so always check before booking.</p>
   </section>
 </main>
 <nav>
   <button data-t="deals" class="on"><span>🏠</span>Deals</button>
-  <button data-t="any"><span>🌎</span>Anywhere</button>
+  <button data-t="any"><span>🇺🇸</span>Anywhere</button>
+  <button data-t="intl"><span>🌍</span>Abroad</button>
   <button data-t="alerts"><span>🔔</span>Alerts</button>
   <button data-t="set"><span>⚙️</span>Settings</button>
 </nav>
@@ -198,6 +200,15 @@ function renderAnywhere() {
   el.innerHTML += `<p class="small" style="text-align:center">Ranked by how far below each place's usual price. "% off" = below its 30-day average.</p>`;
 }
 
+function renderIntl() {
+  const el = $("#t-intl");
+  if (!feed) { el.innerHTML = emptyState(); return; }
+  const list = feed.international || [];
+  el.innerHTML = `<h2>🌍 Top ${list.length} deals abroad</h2>` + (list.map((o, i) => item(o, i + 1)).join("")
+    || `<div class="empty"><div class="big">🌍</div>No international destinations in the latest scan.</div>`) +
+    `<p class="small" style="text-align:center">Places outside the US from the same "anywhere" search, ranked by how far below their usual price.</p>`;
+}
+
 function renderAlerts() {
   const el = $("#t-alerts");
   if (!feed) { el.innerHTML = emptyState(); return; }
@@ -225,7 +236,7 @@ function loadSettings() {
 function load() {
   try { const raw = hasApp ? App.data() : ""; feed = raw ? JSON.parse(raw) : null; } catch (e) { feed = null; }
   if (feed) document.documentElement.style.setProperty("--thr", feed.threshold || .33);
-  renderDeals(); renderAnywhere(); renderAlerts();
+  renderDeals(); renderAnywhere(); renderIntl(); renderAlerts();
 }
 
 let toastT;

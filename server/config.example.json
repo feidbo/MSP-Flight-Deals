@@ -132,7 +132,10 @@
       "combine_one_ways": [
         7,
         12
-      ]
+      ],
+      "domestic": true
     }
-  }
+  },
+  "domestic_max_layover_min": 150,
+  "top_n_international": 10
 }
