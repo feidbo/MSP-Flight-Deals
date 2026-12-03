@@ -17,7 +17,7 @@
   "min_baseline_points": 20,
   "explore": {
     "round_trip": true,
-    "one_way": true,
+    "one_way": false,
     "travel_duration": 2
   },
   "anywhere_alerts": true,
@@ -38,9 +38,7 @@
       "Caribbean": "/m/0261m",
       "Central America": "/m/01tzh"
     },
-    "one_way_regions": [
-      "Europe"
-    ]
+    "one_way_regions": []
   },
   "open_jaw": {
     "into": [
@@ -132,15 +130,41 @@
       "whole_trip": true
     },
     "New York (JFK/LGA/EWR)": {
-      "rt_days": [],
-      "one_way": true,
-      "combine_one_ways": [
-        7,
-        12
+      "rt_days": [
+        3,
+        7
       ],
-      "domestic": true
+      "one_way": false,
+      "domestic": true,
+      "weekends": true
     }
   },
   "domestic_max_layover_min": 150,
-  "top_n_international": 10
+  "domestic_nonstop_calendars": true,
+  "one_way_trips": false,
+  "open_jaw_scan": {
+    "airports": {
+      "AMS": "Amsterdam",
+      "CDG": "Paris",
+      "LHR": "London",
+      "DUB": "Dublin",
+      "KEF": "Reykjavík",
+      "FCO": "Rome",
+      "CPH": "Copenhagen",
+      "FRA": "Frankfurt",
+      "MUC": "Munich",
+      "MAD": "Madrid"
+    },
+    "every_days": 1,
+    "skip_periods": [["12-20", "01-03"]],
+    "trip_days": 9,
+    "depart_weekday": 4,
+    "first_week": 3,
+    "last_week": 26
+  },
+  "top_n_international": 10,
+  "season_window_days": 21,
+  "season_min_points": 8,
+  "insight_checks": 0,
+  "top_weekends": 8
 }

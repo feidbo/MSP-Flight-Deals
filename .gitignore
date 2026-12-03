@@ -7,3 +7,5 @@ local.properties
 keystore.properties
 .idea/
 *.iml
+__pycache__/
+*.pyc

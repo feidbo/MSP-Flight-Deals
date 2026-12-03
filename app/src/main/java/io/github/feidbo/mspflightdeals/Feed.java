@@ -76,12 +76,15 @@ final class Feed {
             con.setConnectTimeout(20000);
             con.setReadTimeout(30000);
             con.setRequestProperty("Accept", "application/json");
+            String etag = p.getString("etag", null);
+            if (etag != null && cacheFile(c).exists()) con.setRequestProperty("If-None-Match", etag);  // feed changes ~once a day
             String user = p.getString("user", "");
             if (!user.isEmpty()) {
                 String up = user + ":" + p.getString("pass", "");
                 con.setRequestProperty("Authorization", "Basic " + Base64.encodeToString(up.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP));
             }
             int code = con.getResponseCode();
+            if (code == 304) return null;  // unchanged since last download
             if (code == 401) return "Wrong username or password";
             if (code != 200) return "Server answered HTTP " + code;
             byte[] body;
@@ -101,11 +104,12 @@ final class Feed {
                 fo.write(body);
             }
             if (!tmp.renameTo(cacheFile(c))) return "Couldn't save the feed";
+            p.edit().putString("etag", con.getHeaderField("ETag")).apply();
             return null;
         } catch (UnknownHostException e) {
-            return "Can't find the server (is Tailscale on?)";
+            return "Can't reach the server. Check your internet connection";
         } catch (java.net.SocketTimeoutException e) {
-            return "Server didn't answer (is Tailscale on?)";
+            return "The server didn't answer. Try again later";
         } catch (Exception e) {
             return "Couldn't load deals: " + e.getClass().getSimpleName();
         } finally {
@@ -143,7 +147,7 @@ final class Feed {
             if (a == null) continue;
             String id = a.optString("id");
             now.add(id);
-            if (first || seen.contains(id) || !allowed) continue;
+            if (first || seen.contains(id) || !allowed || a.optBoolean("expired")) continue;
             String link = a.optString("link", "");
             Intent open = link.startsWith("https://") ? new Intent(Intent.ACTION_VIEW, Uri.parse(link)) : new Intent(c, MainActivity.class);
             PendingIntent pi = PendingIntent.getActivity(c, id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

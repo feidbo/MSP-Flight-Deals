@@ -3,279 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d1330">
 <title>MSP Flight Deals</title>
 <style>
-:root{--bg:#0d1330;--card:#18214d;--card2:#212b63;--text:#f4f6ff;--muted:#a9b1d6;--accent:#ffb547;--deal:#22c55e;--good:#22b8c7;--bad:#f87171;--thr:.33}
+/* ---- design tokens ---- */
+:root{
+  --bg:#0d1330;--surface:#161f4a;--surface2:#212b63;--line:#2c376f;--text:#f4f6ff;--muted:#b4bbdf;
+  --accent:#ffb547;--on-accent:#1a1200;--deal:#22c55e;--on-deal:#03200e;--good:#38bdf8;--on-good:#04202e;--high:#f87171;--on-high:#2a0606;
+  --h1:#15803d;--h2:#4d7c0f;--h3:#a16207;--h4:#c2410c;--h5:#b91c1c;--on-heat:#fff;
+  --hero:linear-gradient(135deg,#1d2a6e,#3a1f73);--focus:#ffd58a;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--r1:10px;--r2:16px;--r3:22px;
+  --fs-xs:12px;--fs-s:13px;--fs-m:15px;--fs-l:20px;--fs-xl:34px;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f5f6fb;--surface:#ffffff;--surface2:#e9ecf8;--line:#d5daee;--text:#121733;--muted:#4a5275;
+  --accent:#b45309;--on-accent:#fff;--deal:#15803d;--on-deal:#fff;--good:#0369a1;--on-good:#fff;--high:#b91c1c;--on-high:#fff;
+  --hero:linear-gradient(135deg,#e3e8ff,#efe3ff);--focus:#1d4ed8;
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,sans-serif}
-body{padding-bottom:78px}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg) 75%,rgba(13,19,48,0));padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
-header h1{font-size:20px;margin:0;flex:1;letter-spacing:.2px}
-header h1 .plane{display:inline-block;transition:transform .6s}
+html,body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-m)/1.4 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+body{padding-bottom:84px}
+button,a.btn{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1120px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:var(--s3) var(--s4) var(--s2);display:flex;align-items:center;gap:var(--s3)}
+header .tt{flex:1;min-width:0}
+header h1{font-size:var(--fs-l);margin:0;letter-spacing:.2px}
+header h1 .plane{display:inline-block}
 header.busy h1 .plane{animation:fly 1.2s ease-in-out infinite}
-@keyframes fly{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8px,-4px) rotate(-8deg)}100%{transform:translate(0,0) rotate(0)}}
-.sub{color:var(--muted);font-size:12px}
-.btn{background:var(--card2);color:var(--text);border:0;border-radius:12px;padding:9px 13px;font-size:15px}
-.btn.primary{background:var(--accent);color:#1a1200;font-weight:700}
-main{padding:0 14px}
-.tab{display:none}.tab.on{display:block;animation:fade .25s}
+@keyframes fly{50%{transform:translate(8px,-4px) rotate(-8deg)}}
+.sub{color:var(--muted);font-size:var(--fs-xs)}
+.pad{margin:0 var(--s1) var(--s2)}
+.small{font-size:var(--fs-s);color:var(--muted);line-height:1.5}
+.center{text-align:center}
+.btn{display:inline-block;background:var(--surface2);border:0;border-radius:var(--r1);padding:10px 14px;font-size:var(--fs-m);text-decoration:none;text-align:center}
+.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.wide{display:block;width:100%;margin-top:var(--s3)}
+#rf{min-width:44px;min-height:44px}
+#banner{margin:var(--s2) var(--s4) 0;background:#5b3a00;color:#ffe7b8;border-radius:var(--r1);padding:var(--s2) var(--s3);font-size:var(--fs-s)}
+@media (prefers-color-scheme:light){#banner{background:#fff3d6;color:#5b3a00}}
+main{padding:0 var(--s4)}
+.tab{animation:fade .25s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hero{background:linear-gradient(135deg,#1d2a6e,#3a1f73);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.hero .top{display:flex;align-items:center;gap:10px}
-.hero .emo{font-size:34px}
-.hero .city{font-size:22px;font-weight:800}
-.hero .price{margin-left:auto;font-size:34px;font-weight:900;color:var(--accent)}
-.hero .what{margin-top:4px;color:var(--muted);font-size:14px}
-.meter{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:12px 0 6px;overflow:visible}
+h2{font-size:var(--fs-s);margin:var(--s5) var(--s1) var(--s2);color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:var(--fs-xs);font-weight:700;background:var(--surface2);color:var(--text);white-space:nowrap;vertical-align:middle}
+.badge.deal{background:var(--deal);color:var(--on-deal)}.badge.good{background:var(--good);color:var(--on-good)}.badge.high{background:var(--high);color:var(--on-high)}
+/* spotlight */
+.spot{display:block;width:100%;text-align:left;border:0;margin:var(--s3) 0 0;padding:var(--s3) var(--s4);border-radius:var(--r2);background:var(--accent);color:var(--on-accent)}
+.spot>span{display:block}.spot-k{font-size:var(--fs-xs);font-weight:800;text-transform:uppercase;letter-spacing:.8px;opacity:.85}
+.spot-row{display:flex!important;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+.spot-name{font-size:var(--fs-l);font-weight:800}.spot-p{font-size:28px;font-weight:900}.spot-s{font-size:var(--fs-s)}
+/* city cards */
+.cards{display:grid;gap:var(--s3);margin-top:var(--s3)}.cards>*{min-width:0}
+.hero{background:var(--hero);border-radius:var(--r3);padding:var(--s4);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.hero.is-deal{box-shadow:0 0 0 2px var(--deal),0 8px 24px rgba(0,0,0,.18)}
+.hero-main{display:block;width:100%;background:none;border:0;padding:0;text-align:left}
+.hero-main>span{display:block}
+.hero .top{display:flex!important;align-items:center;gap:var(--s3)}
+.hero .top>span:nth-child(2){display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.hero .emo{font-size:34px}.hero .city{font-size:22px;font-weight:800}
+.hero .price{margin-left:auto;font-size:clamp(26px,9vw,var(--fs-xl));font-weight:900;color:var(--accent);white-space:nowrap}
+.hero .what{margin-top:var(--s1);color:var(--muted);font-size:var(--fs-s)}
+.meter{position:relative;height:10px;border-radius:6px;background:rgba(127,127,160,.25);margin:var(--s3) 0 6px}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--good)}
-.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7}
-.meter.deal i{background:var(--deal)}.meter.bad i{background:var(--bad)}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
-.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:var(--text)}
-.badge.deal{background:var(--deal);color:#03200e}.badge.good{background:var(--good);color:#032226}.badge.bad{background:var(--bad);color:#2a0606}
-.chips{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px;font-size:13px}
-.chip .t{flex:1}.chip .p{font-weight:800;font-size:15px}
-h2{font-size:15px;margin:20px 4px 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px;margin:8px 0}
-.item .rank{width:24px;text-align:center;color:var(--muted);font-weight:700}
-.item .emo{font-size:26px}
-.item .mid{flex:1;min-width:0}
-.item .name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .d{color:var(--muted);font-size:12px;margin-top:2px}
-.item .right{text-align:right}
-.item .p{font-size:20px;font-weight:900;color:var(--accent)}
-.filters{display:flex;gap:8px;margin:12px 0 4px}
-.filters button{flex:1;background:var(--card);color:var(--muted);border:0;border-radius:999px;padding:8px;font-size:13px}
-.filters button.on{background:var(--accent);color:#1a1200;font-weight:700}
-.alert{background:var(--card);border-radius:16px;padding:12px 14px;margin:8px 0}
-.alert .ti{font-weight:800}.alert pre{white-space:pre-wrap;font-family:inherit;color:var(--muted);font-size:13px;margin:6px 0 0}
-label{display:block;margin:14px 2px 6px;color:var(--muted);font-size:13px}
-input[type=text],input[type=url],input[type=password]{width:100%;background:var(--card);border:1px solid #2c376f;color:var(--text);border-radius:12px;padding:12px;font-size:15px}
-.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:12px;margin-top:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f27;border-top:1px solid #1d2552;padding:6px 6px 8px}
-nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;border-radius:12px}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.6}
+.meter.deal i{background:var(--deal)}.meter.high i{background:var(--high)}
+.row{display:flex!important;justify-content:space-between;font-size:var(--fs-s);color:var(--muted)}
+.advice{display:flex;gap:var(--s2);align-items:baseline;margin-top:var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r1);background:rgba(127,127,160,.16);font-size:var(--fs-s)}
+.advice b{white-space:nowrap}.advice.book b{color:var(--deal)}.advice.wait b{color:var(--accent)}
+.google{margin-top:var(--s2);font-size:var(--fs-s)}
+.trend{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s2);font-size:var(--fs-s);color:var(--muted);min-height:20px}
+.spark{width:120px;height:32px;flex:none}.spark polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.down{color:var(--deal);font-weight:700}.up{color:var(--high);font-weight:700}
+.mistake{background:#4a1d96;color:#f3e8ff;border-radius:var(--r1);padding:var(--s2) var(--s3);font-size:var(--fs-s);margin-bottom:var(--s3)}
+.chips{display:flex;flex-direction:column;gap:6px;margin-top:var(--s2)}
+.chip{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;background:rgba(127,127,160,.14);border:0;border-radius:var(--r1);padding:9px 11px;font-size:var(--fs-s);margin-top:6px}
+.chip .t{flex:1}.chip .p{font-weight:800;font-size:var(--fs-m)}
+/* weekends */
+.wks{display:flex;gap:var(--s2);overflow-x:auto;padding:2px 2px var(--s2);scroll-snap-type:x mandatory}
+.wk{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:118px;background:var(--surface);border:0;border-radius:var(--r2);padding:var(--s3);text-align:left}
+.wk-p{font-size:var(--fs-l);font-weight:900;color:var(--accent)}.wk-d{font-weight:700;font-size:var(--fs-s)}.wk-dates{font-size:var(--fs-s);color:var(--muted)}
+/* list items */
+.item{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;background:var(--surface);border:0;border-radius:var(--r2);padding:var(--s3);margin:var(--s2) 0}
+.item .rank{width:22px;text-align:center;color:var(--muted);font-weight:700;flex:none}
+.item .emo{font-size:26px;flex:none}
+.item .mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.item .name{font-weight:700;font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .country{font-weight:400;color:var(--muted)}
+.item .d{color:var(--muted);font-size:var(--fs-xs);margin-top:2px}.item .alt{opacity:.85}
+.item .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.item .p{font-size:var(--fs-l);font-weight:900;color:var(--accent)}
+/* filters */
+.filters{display:grid;gap:var(--s2);margin:var(--s3) 0}
+.filters input,.filters select,input[type=text],input[type=url],input[type=password]{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:var(--r1);padding:11px 12px;font:inherit}
+.frow{display:flex;gap:var(--s2);flex-wrap:wrap}.frow select{flex:1;min-width:130px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button,.seg button{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:var(--fs-s);white-space:nowrap}
+.pills button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.seg{display:flex;gap:6px;margin:var(--s3) 0 var(--s2);overflow-x:auto}.seg.small button{font-size:var(--fs-xs)}
+/* calendar */
+.legend{display:flex;align-items:center;gap:3px;margin:0 var(--s1) var(--s2);font-size:var(--fs-xs);color:var(--muted)}
+.legend span{width:22px;height:10px;border-radius:3px}.legend em{margin-left:6px;font-style:normal}
+.legend .h1,.day.h1{background:var(--h1)}.legend .h2,.day.h2{background:var(--h2)}.legend .h3,.day.h3{background:var(--h3)}.legend .h4,.day.h4{background:var(--h4)}.legend .h5,.day.h5{background:var(--h5)}
+.months{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.month h3{font-size:var(--fs-m);margin:var(--s2) var(--s1)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wd{text-align:center;font-size:var(--fs-xs);color:var(--muted)}
+.day{aspect-ratio:1/1.05;border:0;border-radius:8px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on-heat);min-height:40px}
+.day .dn{font-size:10px;opacity:.9}.day .dp{font-size:var(--fs-s);font-weight:800}
+.day.none{background:transparent;color:var(--muted);opacity:.45;font-size:var(--fs-xs)}
+.day.best{box-shadow:0 0 0 3px var(--accent) inset}
+.mlist{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:1fr auto auto;gap:var(--s3);align-items:center;background:var(--surface);border:0;border-radius:var(--r1);padding:var(--s3);text-align:left}
+.mrow b{color:var(--accent)}
+/* alerts */
+.alert{display:block;width:100%;text-align:left;background:var(--surface);border:0;border-radius:var(--r2);padding:var(--s3) var(--s4);margin:var(--s2) 0}
+.alert>span{display:block}.alert .ti{font-weight:800}.alert .p{font-size:var(--fs-l);font-weight:900;color:var(--accent);margin-right:var(--s2)}
+.al-row{display:flex!important;align-items:baseline;margin:2px 0}.al-text{white-space:pre-wrap;color:var(--muted);font-size:var(--fs-s);margin-top:var(--s1)}
+.alert.expired{opacity:.6}
+.past summary{cursor:pointer;color:var(--muted);margin:var(--s4) var(--s1)}
+/* settings */
+label{display:block;margin:14px 2px 6px;color:var(--muted);font-size:var(--fs-s)}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--r1);padding:var(--s3);margin-top:14px}
+.toggle input{width:22px;height:22px}
+code{word-break:break-all;background:var(--surface2);padding:1px 4px;border-radius:4px}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:var(--fs-xs)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;border-radius:var(--r1);min-height:48px}
 nav button span{display:block;font-size:21px;margin-bottom:2px}
-nav button.on{color:var(--text);background:#18214d}
-.empty{text-align:center;color:var(--muted);padding:40px 20px}
-.empty .big{font-size:56px}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#2b3570;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;max-width:90%;text-align:center;z-index:9}
+nav button.on{color:var(--text);background:var(--surface2);font-weight:700}
+/* states */
+.empty{text-align:center;color:var(--muted);padding:40px 20px}.empty .big{font-size:56px}
+.skel div{height:150px;border-radius:var(--r3);margin:var(--s3) 0;background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:300% 100%;animation:sh 1.3s infinite}
+.skel .short{height:64px;border-radius:var(--r2)}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#2b3570;color:#fff;padding:10px 16px;border-radius:var(--r1);font-size:14px;opacity:0;transition:.3s;max-width:90%;text-align:center;z-index:9;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
-#pull{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:13px;transition:height .15s}
-.small{font-size:12px;color:var(--muted);line-height:1.5}
-a{color:var(--accent)}
+#pull{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:var(--fs-s);transition:height .15s}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+#sheet[hidden]{display:none}
+#sheet.on{opacity:1}
+#sheet .panel{background:var(--surface);width:100%;max-width:560px;border-radius:var(--r3) var(--r3) 0 0;padding:var(--s4) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(30px);transition:transform .2s}
+#sheet.on .panel{transform:none}
+.sheet-head{display:flex;justify-content:flex-end}
+#sheet-close{background:var(--surface2);border:0;border-radius:999px;width:40px;height:40px;font-size:18px}
+.sheet-route{font-size:var(--fs-l);font-weight:800;margin:0}
+.sheet-price{font-size:var(--fs-xl);font-weight:900;color:var(--accent);margin:var(--s1) 0 var(--s2);display:flex;align-items:center;gap:var(--s3)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px var(--s3);font-size:var(--fs-s);margin:var(--s3) 0}
+dt{color:var(--muted)}dd{margin:0}
+.sheet-actions{display:flex;gap:var(--s2)}.sheet-actions>*{flex:1}
+/* desktop */
+@media (min-width:900px){
+  body{padding-bottom:var(--s5)}
+  nav{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line);background:var(--bg);padding:0 var(--s4);justify-content:flex-start;gap:var(--s1)}
+  nav button{flex:none;display:flex;align-items:center;gap:6px;font-size:var(--fs-m);padding:var(--s2) var(--s4);min-height:44px}
+  nav button span{display:inline;font-size:var(--fs-m);margin:0}
+  header{position:static}
+  .cards{grid-template-columns:1fr 1fr;align-items:start}
+  #t-explore .list{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s3)}
+  .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}.tops .item{margin:0}
+  #sheet{align-items:center}#sheet .panel{border-radius:var(--r3)}
+  #toast{bottom:32px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header id="hdr"><h1><span class="plane">✈️</span> MSP Flight Deals</h1><button class="btn" id="rf" aria-label="Refresh">↻</button></header>
-<div id="pull">↓ Pull to refresh</div>
+<div class="wrap">
+<header id="hdr"><div class="tt"><h1><span class="plane" aria-hidden="true">✈️</span> MSP Flight Deals</h1><div class="sub" id="updated" aria-live="polite"></div></div>
+  <button class="btn" id="rf" aria-label="Refresh prices" title="Refresh (r)">↻</button></header>
+<nav aria-label="Sections">
+  <button data-t="today" class="on"><span aria-hidden="true">🏠</span>Today</button>
+  <button data-t="cal"><span aria-hidden="true">📅</span>Calendar</button>
+  <button data-t="explore"><span aria-hidden="true">🌎</span>Explore</button>
+  <button data-t="alerts"><span aria-hidden="true">🔔</span>Alerts</button>
+  <button data-t="set"><span aria-hidden="true">⚙️</span>More</button>
+</nav>
+<div id="banner" role="status" hidden></div>
+<div id="pull" aria-hidden="true">↓ Pull to refresh</div>
 <main>
-  <section class="tab on" id="t-deals"></section>
-  <section class="tab" id="t-any">
-    <div class="filters"><button data-f="all" class="on">All</button><button data-f="rt">Round trip</button><button data-f="ow">One way</button></div>
-    <div id="anylist"></div>
+  <section class="tab" id="t-today" aria-label="Today's deals"></section>
+  <section class="tab" id="t-cal" aria-label="Price calendar" hidden></section>
+  <section class="tab" id="t-explore" aria-label="Explore destinations" hidden>
+    <div class="filters">
+      <label class="sr" for="f-q">Search destinations</label>
+      <input type="search" id="f-q" placeholder="🔎 Search city, country or airport code" autocomplete="off" spellcheck="false">
+      <div class="pills" role="group" aria-label="Region and trip type"><button data-region="all">All</button><button data-region="us">🇺🇸 USA</button><button data-region="abroad">🌍 Abroad</button>
+        <span class="trip-gap" style="width:8px"></span><button data-trip="all">Any trip</button><button data-trip="rt">Round trip</button><button data-trip="ow">One way</button></div>
+      <div class="frow"><label class="sr" for="f-sort">Sort</label><select id="f-sort"><option value="score">Sort: best deal</option><option value="price">Sort: cheapest</option><option value="date">Sort: soonest</option></select>
+        <label class="sr" for="f-month">Month</label><select id="f-month"></select></div>
+      <div class="sub" id="f-count" aria-live="polite"></div>
+    </div>
+    <div id="explist" class="list"></div>
+    <p class="small center">Cheapest trips Google Explore finds from MSP, one line per place. "% off" = below that place's usual price over the last 30 days. "Best deal" weighs the discount, stops and trip type.</p>
   </section>
-  <section class="tab" id="t-intl"></section>
-  <section class="tab" id="t-alerts"></section>
-  <section class="tab" id="t-set">
-    <h2>Deals feed</h2>
-    <label for="s-url">Feed address (ends in deals.json)</label>
-    <input type="url" id="s-url" placeholder="https://…/deals.json" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="s-user">Username (only if the feed has a password)</label>
-    <input type="text" id="s-user" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="s-pass">Password</label>
-    <input type="password" id="s-pass" autocomplete="off">
-    <div class="toggle"><span>🔔 Notify me about new deals</span><input type="checkbox" id="s-notify"></div>
-    <p style="margin-top:18px"><button class="btn primary" id="s-save" style="width:100%">Save &amp; refresh</button></p>
-    <p class="small" id="s-info"></p>
+  <section class="tab" id="t-alerts" aria-label="Alerts" hidden></section>
+  <section class="tab" id="t-set" aria-label="Settings and info" hidden>
+    <div id="app-settings">
+      <h2>Deals feed</h2>
+      <label for="s-url">Feed address (ends in deals.json)</label>
+      <input type="url" id="s-url" placeholder="https://…/deals.json" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="s-user">Username (only if the feed has a password)</label>
+      <input type="text" id="s-user" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="s-pass">Password</label>
+      <input type="password" id="s-pass" autocomplete="off">
+      <div class="toggle"><label for="s-notify" style="margin:0;color:var(--text);font-size:var(--fs-m)">🔔 Notify me about new deals</label><input type="checkbox" id="s-notify"></div>
+      <p style="margin-top:18px"><button class="btn primary wide" id="s-save">Save &amp; refresh</button></p>
+      <p class="small" id="s-info"></p>
+    </div>
+    <div id="web-settings" hidden></div>
     <h2>How deals work</h2>
-    <p class="small">Prices come from Google Flights. 🔥 means a fare is at least 33% below the average price seen for the same trip over the last 30 days; 👍 means 15% or more below. You get an <b>alert</b> only when a 🔥 fare is also rated "low" by Google and passes a live price check. For flights within the US, that live check only accepts itineraries with every layover 2.5 hours or less; prices in the lists are the cheapest Google found and may include longer layovers until checked. Tap any deal to open it in Google Flights, where you book. The widget and alerts refresh about every hour; prices change fast, so always check before booking.</p>
+    <p class="small">Prices come from Google Flights. Each fare is compared with what that trip <b>usually</b> costs <i>at the same time of year</i>: for Paris and New York, the median price of departures within 3 weeks of that date; for other places, their median over the last 30 days.
+      🔥 <b>Deal</b> = at least 33% below usual · 👍 <b>Good</b> = 15% or more · ⚡ <b>Possible mistake fare</b> = 55%+ below usual.
+      <b>Book / Watch / Wait</b> is a rule of thumb from the price trend, how far below usual the fare is, and how far away the trip is. It is not a forecast.
+      You get an <b>alert</b> only when a 🔥 fare is also rated "low" by Google and passes a live price check. For flights within the US the live check only accepts layovers up to 2.5 hours.
+      Tap any deal for details and to open it in Google Flights, where you book. Prices change fast: always check before booking.</p>
   </section>
 </main>
-<nav>
-  <button data-t="deals" class="on"><span>🏠</span>Deals</button>
-  <button data-t="any"><span>🇺🇸</span>Anywhere</button>
-  <button data-t="intl"><span>🌍</span>Abroad</button>
-  <button data-t="alerts"><span>🔔</span>Alerts</button>
-  <button data-t="set"><span>⚙️</span>Settings</button>
-</nav>
-<div id="toast"></div>
-<script>
-"use strict";
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const hasApp = typeof App !== "undefined";
-let feed = null, filter = "all";
-
-const CITY = {DEN:"🏔️",SLC:"🏔️",BZN:"🏔️",JAC:"🏔️",MSY:"🎷",LAX:"🌴",SAN:"🌴",MIA:"🏖️",FLL:"🏖️",TPA:"🏖️",RSW:"🏖️",MCO:"🎢",LAS:"🎰",
-  SEA:"☕",PDX:"🌲",EUG:"🌲",ATL:"🍑",AUS:"🎸",BNA:"🎸",MEM:"🎸",PHX:"🌵",TUS:"🌵",CHS:"🌳",SAV:"🌳",SFO:"🌉",BOS:"🦞",PIT:"🌉",
-  ORD:"🌭",MDW:"🌭",JFK:"🗽",LGA:"🗽",EWR:"🗽",HNL:"🌺",OGG:"🌺",KOA:"🌺",ANC:"🐻",SAT:"🤠",DFW:"🤠",IAH:"🤠",HOU:"🤠",
-  DCA:"🏛️",IAD:"🏛️",PHL:"🔔",AVL:"⛰️",CLT:"🏁",DTW:"🚗"};
-const COUNTRY = {France:"🇫🇷",Mexico:"🇲🇽",Canada:"🇨🇦",Iceland:"🇮🇸",Norway:"🇳🇴",Sweden:"🇸🇪",Denmark:"🇩🇰",Finland:"🇫🇮",Netherlands:"🇳🇱",
-  "United Kingdom":"🇬🇧",Ireland:"🇮🇪",Spain:"🇪🇸",Portugal:"🇵🇹",Italy:"🇮🇹",Germany:"🇩🇪",Switzerland:"🇨🇭",Austria:"🇦🇹",Belgium:"🇧🇪",
-  Greece:"🇬🇷",Japan:"🇯🇵","South Korea":"🇰🇷",Thailand:"🇹🇭",Bahamas:"🇧🇸",Jamaica:"🇯🇲","Costa Rica":"🇨🇷","Dominican Republic":"🇩🇴",
-  "Puerto Rico":"🇵🇷",Aruba:"🇦🇼",Colombia:"🇨🇴",Peru:"🇵🇪",Brazil:"🇧🇷",Argentina:"🇦🇷",Belize:"🇧🇿",Guatemala:"🇬🇹","United States":"🇺🇸"};
-const FOCUS_EMO = {"Paris":"🇫🇷","New York":"🗽"};
-const emo = (code, country) => CITY[code] || COUNTRY[country] || "✈️";
-
-const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function dates(a, b) {
-  if (!a) return "";
-  const [y1, m1, d1] = a.split("-").map(Number);
-  if (!b) return `${MON[m1-1]} ${d1}`;
-  const [y2, m2, d2] = b.split("-").map(Number);
-  return `${MON[m1-1]} ${d1}–${m1 === m2 ? d2 : MON[m2-1] + " " + d2}`;
-}
-function ago(iso) {
-  const t = Date.parse(iso); if (isNaN(t)) return "";
-  const m = Math.round((Date.now() - t) / 60000);
-  if (m < 2) return "just now"; if (m < 60) return m + " min ago";
-  const h = Math.round(m / 60); return h < 36 ? h + " h ago" : Math.round(h / 24) + " days ago";
-}
-const thr = () => (feed && feed.threshold) || .33;
-function level(drop) {
-  if (drop == null) return ["", "New"];
-  if (drop >= thr()) return ["deal", "🔥 Deal"];
-  if (drop >= .15) return ["good", "👍 Good price"];
-  if (drop >= 0) return ["", "Normal"];
-  return ["bad", "Pricey"];
-}
-const pct = d => d == null ? "building average" : d >= 0 ? `${Math.round(d*100)}% below avg` : `${Math.round(-d*100)}% above avg`;
-const money = p => "$" + Math.round(p);
-const isRT = k => k.startsWith("rt") || k.endsWith("_rt");
-function tripName(o) {
-  if (o.kind === "rtx") return "Round trip, 7–12 days";
-  if (o.kind && o.kind.startsWith("rt")) return `Round trip, ${o.kind.slice(2)} days`;
-  if (o.direction === "to_home") return `One way home to ${feed.home}`;
-  if (o.kind === "ow_out") return `One way from ${feed.home}`;
-  return o.trip || "";
-}
-function meter(drop) {
-  const scale = .6, w = Math.max(0, Math.min(1, (drop || 0) / scale)) * 100, cls = drop == null ? "" : drop >= thr() ? "deal" : drop < 0 ? "bad" : "";
-  return `<div class="meter ${cls}"><i style="width:${drop < 0 ? 100 : w}%"></i><b style="left:${thr()/scale*100}%"></b></div>`;
-}
-
-function renderDeals() {
-  const el = $("#t-deals");
-  if (!feed) { el.innerHTML = emptyState(); return; }
-  const byCity = {};
-  for (const o of feed.focus) (byCity[o.city] = byCity[o.city] || []).push(o);
-  let h = `<p class="sub" style="margin:2px 4px 0">Updated ${esc(ago(feed.updated))} · from ${esc(feed.home_name)}</p>`;
-  for (const city of Object.keys(byCity)) {
-    const list = byCity[city].slice().sort((a, b) => (b.drop ?? -9) - (a.drop ?? -9));
-    const best = list[0], [cls, label] = level(best.drop);
-    h += `<div class="hero" data-link="${esc(best.link)}">
-      <div class="top"><span class="emo">${FOCUS_EMO[city] || "✈️"}</span><div><div class="city">${esc(city)}</div>
-      <span class="badge ${cls}">${label}</span></div><div class="price">${money(best.price)}</div></div>
-      <div class="what">${esc(tripName(best))} · ${esc(dates(best.out, best.ret))}</div>
-      ${meter(best.drop)}
-      <div class="row"><span>${esc(pct(best.drop))}</span><span>avg ${best.avg ? money(best.avg) : "–"}</span></div>
-      ${list.length > 1 ? `<div class="chips">${list.slice(1).map(o => `<div class="chip" data-link="${esc(o.link)}">
-        <span class="t">${esc(tripName(o))}<br><span class="sub">${esc(dates(o.out, o.ret))} · ${esc(pct(o.drop))}</span></span>
-        <span class="p">${money(o.price)}</span></div>`).join("")}</div>` : ""}
-    </div>`;
-  }
-  const top = (feed.anywhere || []).slice(0, 3);
-  if (top.length) {
-    h += `<h2>🏆 Top deals anywhere</h2>` + top.map((o, i) => item(o, i + 1)).join("") +
-         `<p style="text-align:center"><button class="btn" data-goto="any">See all ${feed.anywhere.length} →</button></p>`;
-  }
-  el.innerHTML = h;
-}
-
-function item(o, rank) {
-  const [cls, label] = level(o.drop);
-  const stops = o.stops == null ? "" : o.stops === 0 ? " · nonstop" : ` · ${o.stops} stop${o.stops > 1 ? "s" : ""}`;
-  return `<div class="item" data-link="${esc(o.link)}"><span class="rank">${rank}</span><span class="emo">${emo(o.code, o.country)}</span>
-    <div class="mid"><div class="name">${esc(o.city)}${o.country && o.country !== "United States" ? `, ${esc(o.country)}` : ""}</div>
-    <div class="d">${isRT(o.kind) ? "Round trip" : "One way"} · ${esc(dates(o.out, o.ret))}${esc(o.airline ? " · " + o.airline : "")}${stops}</div></div>
-    <div class="right"><div class="p">${money(o.price)}</div><span class="badge ${cls}">${o.drop == null ? "New" : Math.round(o.drop*100) + "% off"}</span></div></div>`;
-}
-
-function renderAnywhere() {
-  const el = $("#anylist");
-  if (!feed) { el.innerHTML = emptyState(); return; }
-  const list = feed.anywhere.filter(o => filter === "all" || (filter === "rt") === isRT(o.kind));
-  el.innerHTML = list.map((o, i) => item(o, i + 1)).join("") || `<div class="empty">Nothing here yet.</div>` ;
-  el.innerHTML += `<p class="small" style="text-align:center">Ranked by how far below each place's usual price. "% off" = below its 30-day average.</p>`;
-}
-
-function renderIntl() {
-  const el = $("#t-intl");
-  if (!feed) { el.innerHTML = emptyState(); return; }
-  const list = feed.international || [];
-  el.innerHTML = `<h2>🌍 Top ${list.length} deals abroad</h2>` + (list.map((o, i) => item(o, i + 1)).join("")
-    || `<div class="empty"><div class="big">🌍</div>No international destinations in the latest scan.</div>`) +
-    `<p class="small" style="text-align:center">Places outside the US from the same "anywhere" search, ranked by how far below their usual price.</p>`;
-}
-
-function renderAlerts() {
-  const el = $("#t-alerts");
-  if (!feed) { el.innerHTML = emptyState(); return; }
-  const a = feed.alerts || [];
-  el.innerHTML = `<h2>🔔 Recent alerts</h2>` + (a.map(x => `<div class="alert" data-link="${esc(x.link || "")}">
-    <div class="ti">✈️ ${esc(x.title)}</div><div class="sub">${esc(ago(x.ts))}</div><pre>${esc(x.text)}</pre></div>`).join("")
-    || `<div class="empty"><div class="big">🕊️</div>No alerts yet. They appear when a fare drops 33%+ below normal.</div>`);
-}
-
-function emptyState() {
-  const err = hasApp ? App.lastError() : "";
-  return `<div class="empty"><div class="big">🛫</div><p>${esc(err || "No deals loaded yet.")}</p>
-    <button class="btn primary" data-goto="set">Open settings</button></div>`;
-}
-
-function loadSettings() {
-  if (!hasApp) return;
-  const s = JSON.parse(App.settings());
-  $("#s-url").value = s.url || ""; $("#s-user").value = s.user || "";
-  $("#s-pass").placeholder = s.hasPass ? "•••••• (unchanged)" : "";
-  $("#s-notify").checked = s.notify !== false;
-  $("#s-info").textContent = `Version ${s.version || "?"}`;
-}
-
-function load() {
-  try { const raw = hasApp ? App.data() : ""; feed = raw ? JSON.parse(raw) : null; } catch (e) { feed = null; }
-  if (feed) document.documentElement.style.setProperty("--thr", feed.threshold || .33);
-  renderDeals(); renderAnywhere(); renderIntl(); renderAlerts();
-}
-
-let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3000); }
-function refresh() { $("#hdr").classList.add("busy"); if (hasApp) App.refresh(); else setTimeout(() => window.onRefreshed("Not running in the app"), 500); }
-window.onRefreshed = err => { $("#hdr").classList.remove("busy"); load(); toast(err ? "⚠️ " + err : "✅ Up to date"); };
-
-function show(t) {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t));
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.t === t));
-  if (t === "set") loadSettings();
-  window.scrollTo(0, 0);
-}
-
-document.addEventListener("click", e => {
-  const go = e.target.closest("[data-goto]"); if (go) { show(go.dataset.goto); return; }
-  const nb = e.target.closest("nav button"); if (nb) { show(nb.dataset.t); return; }
-  const f = e.target.closest(".filters button");
-  if (f) { filter = f.dataset.f; document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("on", b === f)); renderAnywhere(); return; }
-  const l = e.target.closest("[data-link]");
-  if (l && l.dataset.link) { if (hasApp) App.open(l.dataset.link); return; }
-});
-$("#rf").onclick = refresh;
-$("#s-save").onclick = () => {
-  const s = {url: $("#s-url").value.trim(), user: $("#s-user").value.trim(), notify: $("#s-notify").checked};
-  if ($("#s-pass").value) s.pass = $("#s-pass").value;
-  if (!s.user) s.pass = "";
-  if (hasApp) App.saveSettings(JSON.stringify(s));
-  $("#s-pass").value = ""; loadSettings(); toast("Saved — loading deals…"); refresh();
-};
-
-// pull to refresh
-let y0 = null;
-addEventListener("touchstart", e => { y0 = scrollY === 0 ? e.touches[0].clientY : null; }, {passive: true});
-addEventListener("touchmove", e => { if (y0 == null) return; const d = e.touches[0].clientY - y0; $("#pull").style.height = Math.min(40, Math.max(0, d / 3)) + "px"; $("#pull").textContent = d > 110 ? "↻ Release to refresh" : "↓ Pull to refresh"; }, {passive: true});
-addEventListener("touchend", e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; $("#pull").style.height = 0; y0 = null; if (d > 110) refresh(); });
-
-load();
-if (!feed) show(hasApp && JSON.parse(App.settings()).url ? "deals" : "set");
-</script>
+</div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Deal details"><div class="panel"><div class="sheet-head"><button id="sheet-close" aria-label="Close">✕</button></div><div id="sheet-body"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
 </body>
 </html>

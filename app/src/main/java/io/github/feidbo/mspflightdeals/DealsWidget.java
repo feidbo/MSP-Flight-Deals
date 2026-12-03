@@ -55,7 +55,7 @@ public class DealsWidget extends AppWidgetProvider {
             for (int[] r : ROWS) v.setViewVisibility(r[0], android.view.View.GONE);
         } else {
             double thr = feed.optDouble("threshold", 0.33);
-            JSONObject[] picks = {bestFocus(feed, "Paris"), bestFocus(feed, "New York"), first(feed.optJSONArray("anywhere"))};
+            JSONObject[] picks = {bestFocus(feed, "Paris"), bestFocus(feed, "New York"), bestPlace(feed)};
             String[] icons = {"🇫🇷", "🗽", "🔥"};
             for (int i = 0; i < ROWS.length; i++) {
                 int[] r = ROWS[i];
@@ -77,6 +77,7 @@ public class DealsWidget extends AppWidgetProvider {
                 v.setInt(r[0], "setBackgroundResource", bg);
             }
             String upd = "Updated " + shortTime(feed.optString("updated"));
+            if (stale(feed)) upd = "⏰ Old prices · " + upd;
             v.setTextViewText(R.id.updated, err != null ? "⚠ " + upd : upd);
         }
 
@@ -87,7 +88,8 @@ public class DealsWidget extends AppWidgetProvider {
         mgr.updateAppWidget(ids, v);
     }
 
-    /** The entry for this city that is furthest below its average (round trips from MSP preferred on ties). */
+    /** The city's headline entry, same rule as the app's city card: round trips first, then the best deal score
+     *  (feed v2), else the biggest discount (feed v1). */
     static JSONObject bestFocus(JSONObject feed, String city) {
         JSONArray a = feed.optJSONArray("focus");
         JSONObject best = null;
@@ -95,7 +97,27 @@ public class DealsWidget extends AppWidgetProvider {
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o == null || !o.optString("city").startsWith(city)) continue;
-            if (best == null || o.optDouble("drop", -9) > best.optDouble("drop", -9)) best = o;
+            if (best == null || rank(o) > rank(best)) best = o;
+        }
+        return best;
+    }
+
+    static double rank(JSONObject o) {
+        String k = o.optString("kind");
+        boolean rt = k.startsWith("rt") || k.endsWith("_rt");
+        double merit = o.has("score") && !o.isNull("score") ? o.optDouble("score") : o.optDouble("drop", -9) * 100;
+        return (rt ? 1000 : 0) + merit;
+    }
+
+    /** Best-scoring destination across anywhere + international (feed v2), else the first anywhere entry. */
+    static JSONObject bestPlace(JSONObject feed) {
+        JSONObject best = null;
+        for (String key : new String[]{"anywhere", "international"}) {
+            JSONArray a = feed.optJSONArray(key);
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && (best == null || o.optDouble("score", -1) > best.optDouble("score", -1))) best = o;
+            }
         }
         return best;
     }
@@ -109,7 +131,8 @@ public class DealsWidget extends AppWidgetProvider {
         String trip = kind.startsWith("rt") || kind.endsWith("_rt") ? "Round trip" : ("to_home".equals(d.optString("direction")) ? "One way home" : "One way");
         String dates = dates(d.optString("out"), d.optString("ret", null));
         double drop = d.optDouble("drop", Double.NaN);
-        String pct = Double.isNaN(drop) ? "" : drop >= 0 ? " · " + Math.round(drop * 100) + "% below avg" : " · " + Math.round(-drop * 100) + "% above avg";
+        String pct = Double.isNaN(drop) ? "" : drop >= 0 ? " · " + Math.round(drop * 100) + "% below usual" : " · " + Math.round(-drop * 100) + "% above usual";
+        if (d.optBoolean("mistake")) pct = " · ⚡ possible mistake fare";
         return trip + " · " + dates + pct;
     }
 
@@ -122,6 +145,15 @@ public class DealsWidget extends AppWidgetProvider {
             return a.format(md) + "–" + (a.getMonth() == b.getMonth() ? String.valueOf(b.getDayOfMonth()) : b.format(md));
         } catch (Exception e) {
             return out;
+        }
+    }
+
+    static boolean stale(JSONObject feed) {
+        try {
+            long t = OffsetDateTime.parse(feed.optString("updated")).toInstant().toEpochMilli();
+            return System.currentTimeMillis() - t > feed.optLong("stale_after_hours", 36) * 3600_000L;
+        } catch (Exception e) {
+            return false;
         }
     }
 

@@ -2,6 +2,7 @@ package io.github.feidbo.mspflightdeals;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -56,10 +57,43 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/app.html");
 
         RefreshJob.schedule(this);
+        handleSetupLink(getIntent());
         if (Build.VERSION.SDK_INT >= 33 && Feed.prefs(this).getBoolean("notify", true)
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleSetupLink(intent);
+    }
+
+    /** mspdeals://feed?url=https://host/path/deals.json -> ask, then use that feed (never silently). */
+    private void handleSetupLink(Intent intent) {
+        Uri data = intent == null ? null : intent.getData();
+        if (data == null || !"mspdeals".equals(data.getScheme())) return;
+        String url;
+        try {
+            url = data.getQueryParameter("url");
+        } catch (Exception e) {
+            return;
+        }
+        if (url == null || !url.startsWith("https://")) return;
+        Uri u = Uri.parse(url);
+        if (u.getHost() == null) return;
+        String feedUrl = url;
+        new AlertDialog.Builder(this)
+                .setTitle("Use this deals feed?")
+                .setMessage("Load flight deals from:\n\n" + u.getHost() + u.getPath() + "\n\nOnly accept links from people you trust.")
+                .setPositiveButton("Use it", (d, w) -> {
+                    Feed.prefs(this).edit().putString("url", feedUrl).putString("user", "").putString("pass", "").remove("etag").apply();
+                    refresh();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        intent.setData(null);
     }
 
     @Override
@@ -123,7 +157,8 @@ public class MainActivity extends Activity {
                 SharedPreferences.Editor e = Feed.prefs(MainActivity.this).edit()
                         .putString("url", o.optString("url", "").trim())
                         .putString("user", o.optString("user", "").trim())
-                        .putBoolean("notify", o.optBoolean("notify", true));
+                        .putBoolean("notify", o.optBoolean("notify", true))
+                        .remove("etag");
                 if (o.has("pass")) e.putString("pass", o.optString("pass", ""));
                 e.apply();
                 if (o.optBoolean("notify", true) && Build.VERSION.SDK_INT >= 33
@@ -137,6 +172,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void refresh() {
             MainActivity.this.refresh();
+        }
+
+        @JavascriptInterface
+        public void share(String text) {
+            if (text == null || text.isEmpty()) return;
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(Intent.createChooser(send, "Share deal"));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         @JavascriptInterface
